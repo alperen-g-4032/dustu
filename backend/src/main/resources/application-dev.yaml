@@ -1,0 +1,12 @@
+# Yalnızca geliştirme bilgisayarı için. Varsayılanlar compose.yaml ile aynıdır.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/dustu}
+    username: ${DB_USERNAME:dustu}
+    password: ${DB_PASSWORD:dustu}
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
