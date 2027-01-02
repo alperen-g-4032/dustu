@@ -12,7 +12,9 @@ public enum FieldMessage {
     REQUIRED("Bu alan zorunlu."),
     TOO_LONG("En fazla %s karakter olabilir."),
     OUT_OF_RANGE("%s ile %s arasında olmalı."),
-    INVALID_VALUE("Geçersiz değer.");
+    INVALID_VALUE("Geçersiz değer."),
+    EMAIL("Geçerli bir e-posta adresi gir."),
+    PASSWORD("Şifre 8-72 karakter olmalı.");
 
     private final String text;
 

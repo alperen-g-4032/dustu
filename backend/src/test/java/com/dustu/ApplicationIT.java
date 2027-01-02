@@ -8,15 +8,11 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.web.servlet.client.RestTestClient;
 
 class ApplicationIT extends IntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
-
-    @Autowired
-    private RestTestClient client;
 
     @Test
     @DisplayName("Uygulama PostgreSQL 18 ile açılır ve PostGIS 3.7 kurulabilir")
@@ -42,7 +38,7 @@ class ApplicationIT extends IntegrationTest {
     @DisplayName("Diğer actuator adresleri kapalıdır")
     @ValueSource(strings = {"/actuator", "/actuator/env"})
     void otherActuatorEndpointsAreClosed(String path) {
-        client.get().uri(path).exchange().expectStatus().isNotFound();
+        as(accounts.create("ADMIN")).get().uri(path).exchange().expectStatus().isNotFound();
     }
 
     @ParameterizedTest(name = "{0}")

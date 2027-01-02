@@ -1,9 +1,9 @@
 package com.dustu.user;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.when;
 
 import com.dustu.IntegrationTest;
+import com.dustu.TestAccounts;
 import com.dustu.common.web.LocationDto;
 import com.dustu.role.entity.Permission;
 import com.dustu.role.entity.RoleName;
@@ -14,7 +14,6 @@ import com.dustu.user.entity.UserLocation;
 import com.dustu.user.repository.RefreshTokenRepository;
 import com.dustu.user.repository.UserLocationRepository;
 import com.dustu.user.repository.UserRepository;
-import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,8 +22,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestComponent;
 import org.springframework.context.annotation.Import;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -53,9 +50,6 @@ class UserEntitiesIT extends IntegrationTest {
         }
     }
 
-    @MockitoBean
-    private Clock clock;
-
     @Autowired
     private UserRepository users;
 
@@ -71,14 +65,11 @@ class UserEntitiesIT extends IntegrationTest {
     @Autowired
     private TransactionTemplate transaction;
 
-    @Autowired
-    private RestTestClient client;
-
     private String email;
 
     @BeforeEach
     void setUp() {
-        when(clock.instant()).thenReturn(CREATED);
+        clock.setTo(CREATED);
         email = UUID.randomUUID() + "@test.com";
     }
 
@@ -90,7 +81,7 @@ class UserEntitiesIT extends IntegrationTest {
         assertThat(saved.getCreatedAt()).isEqualTo(CREATED);
         assertThat(saved.getUpdatedAt()).isEqualTo(CREATED);
 
-        when(clock.instant()).thenReturn(UPDATED);
+        clock.setTo(UPDATED);
         saved.setFullName("Ayşe Nur");
         users.save(saved);
 
@@ -150,9 +141,10 @@ class UserEntitiesIT extends IntegrationTest {
     @Test
     @DisplayName("G-04: veritabanının reddettiği aynı e-posta 409 EMAIL_ALREADY_EXISTS döner")
     void duplicateEmailReturnsConflict() {
-        client.post().uri("/test/users?email=" + email).exchange().expectStatus().isOk();
+        TestAccounts.Account account = accounts.create();
+        as(account).post().uri("/test/users?email=" + email).exchange().expectStatus().isOk();
 
-        client.post().uri("/test/users?email=" + email).exchange()
+        as(account).post().uri("/test/users?email=" + email).exchange()
                 .expectStatus().isEqualTo(409)
                 .expectBody()
                 .jsonPath("$.code").isEqualTo("EMAIL_ALREADY_EXISTS")

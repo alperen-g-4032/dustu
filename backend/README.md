@@ -19,6 +19,8 @@ docker compose up -d --wait    # veritabanını açar
 - Sağlık adresi: <http://localhost:8080/actuator/health>
 - Swagger sayfası (yalnızca `dev`): <http://localhost:8080/swagger-ui/index.html>
 
+İlk açılışta yönetici hesabı oluşur. `dev` profilinde e-postası `admin@dustu.local`, şifresi `application-dev.yaml` dosyasındadır. Diğer profillerde `JWT_SECRET` (en az 32 karakter) verilmezse uygulama açılmaz.
+
 Uygulama IntelliJ gibi bir programdan açılacaksa profil olarak `dev` seçilmelidir.
 
 Veritabanını kapatmak için `docker compose down` yazılır, veriler silinmez. Verileri de silmek için `docker compose down -v` kullanılır.

@@ -45,6 +45,9 @@ class WebConfig {
             binder.registerCustomEditor(String.class, new PropertyEditorSupport() {
                 @Override
                 public void setAsText(String text) {
+                    if (text != null && !Texts.isStorable(text)) {
+                        throw new IllegalArgumentException("NUL karakteri içeriyor");
+                    }
                     setValue(Texts.normalize(text));
                 }
             });

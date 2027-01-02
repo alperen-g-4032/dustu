@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.dustu.IntegrationTest;
 import com.dustu.common.web.LocationDto;
 import java.net.URI;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -26,10 +27,14 @@ class CommonWebIT extends IntegrationTest {
     private static final String INVALID = "Geçersiz değer.";
 
     @Autowired
+    private JdbcTemplate jdbcTemplate;
+
     private RestTestClient client;
 
-    @Autowired
-    private JdbcTemplate jdbcTemplate;
+    @BeforeEach
+    void signIn() {
+        client = as(accounts.create());
+    }
 
     @Test
     @DisplayName("Olmayan adres ve olmayan kayıt 404 döner")
@@ -160,6 +165,9 @@ class CommonWebIT extends IntegrationTest {
                 .expectStatus().isOk().expectBody().json("""
                 {"name": "ali veli", "color": "RED", "rating": null, "location": null, "ids": null,
                  "password": "  gizli "}""", JsonCompareMode.STRICT);
+        expectInvalid(post("""
+                {"name": "a\\u0000b", "color": "RED"}"""), "[{\"field\": \"name\", \"message\": \"%s\"}]".formatted(INVALID));
+        expectInvalid(get("/test/list?q=a%00"), "[{\"field\": \"q\", \"message\": \"%s\"}]".formatted(INVALID));
         expectInvalid(post("""
                 {"name": "   ", "color": "RED"}"""), "[{\"field\": \"name\", \"message\": \"%s\"}]".formatted(REQUIRED));
     }

@@ -1,0 +1,5 @@
+# Entegrasyon testlerinin ayarları.
+dustu:
+  security:
+    jwt-secret: entegrasyon-testlerinin-imza-anahtari
+    cors-allowed-origins: http://web.test

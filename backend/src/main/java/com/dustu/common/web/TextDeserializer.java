@@ -17,7 +17,11 @@ class TextDeserializer extends StdScalarDeserializer<String> {
         if (!parser.hasToken(JsonToken.VALUE_STRING)) {
             return (String) context.handleUnexpectedToken(context.constructType(String.class), parser);
         }
-        return read(parser.getString());
+        String text = parser.getString();
+        if (!Texts.isStorable(text)) {
+            return (String) context.handleWeirdStringValue(String.class, text, "NUL karakteri içeriyor");
+        }
+        return read(text);
     }
 
     String read(String text) {

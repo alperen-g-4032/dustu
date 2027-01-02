@@ -6,12 +6,18 @@ import org.springframework.http.HttpStatus;
 public enum ErrorCode {
 
     VALIDATION_ERROR(HttpStatus.BAD_REQUEST, "Gönderilen bilgiler geçersiz."),
+    UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "Bu işlem için giriş yapmalısın."),
+    FORBIDDEN(HttpStatus.FORBIDDEN, "Bu işlem için yetkin yok."),
     NOT_FOUND(HttpStatus.NOT_FOUND, "Kayıt bulunamadı."),
     METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "Bu adres bu işlemi desteklemiyor."),
     UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "İstek biçimi desteklenmiyor."),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Beklenmeyen bir hata oluştu."),
 
-    EMAIL_ALREADY_EXISTS(HttpStatus.CONFLICT, "Bu e-posta adresi zaten kayıtlı.");
+    EMAIL_ALREADY_EXISTS(HttpStatus.CONFLICT, "Bu e-posta adresi zaten kayıtlı."),
+    INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "E-posta ya da şifre hatalı."),
+    INVALID_REFRESH_TOKEN(HttpStatus.UNAUTHORIZED, "Oturumun sona erdi, yeniden giriş yapmalısın."),
+    ACCOUNT_BLOCKED(HttpStatus.FORBIDDEN, "Hesabın engellendi."),
+    TOO_MANY_ATTEMPTS(HttpStatus.TOO_MANY_REQUESTS, "Çok fazla hatalı deneme yapıldı, daha sonra yeniden dene.");
 
     private final HttpStatus status;
     private final String detail;
