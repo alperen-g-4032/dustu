@@ -14,7 +14,8 @@ public enum FieldMessage {
     OUT_OF_RANGE("%s ile %s arasında olmalı."),
     INVALID_VALUE("Geçersiz değer."),
     EMAIL("Geçerli bir e-posta adresi gir."),
-    PASSWORD("Şifre 8-72 karakter olmalı.");
+    PASSWORD("Şifre 8-72 karakter olmalı."),
+    DEFAULT_LOCATION_REQUIRED("Bunun yerine başka bir konumu varsayılan yap.");
 
     private final String text;
 

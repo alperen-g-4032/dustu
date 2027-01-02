@@ -53,9 +53,10 @@ class SecurityIT extends IntegrationTest {
         @Order(0)
         SecurityFilterChain testAddresses(HttpSecurity http, ApiSecurity api) {
             return api.apply(http)
-                    .securityMatcher("/test/follow", "/test/public")
+                    .securityMatcher("/test/follow", "/test/public", "/test/store")
                     .authorizeHttpRequests(requests -> requests
                             .requestMatchers("/test/public").permitAll()
+                            .requestMatchers("/test/store").hasAuthority("STORE_CREATE")
                             .anyRequest().hasAuthority("FOLLOW_CREATE"))
                     .build();
         }
@@ -63,6 +64,10 @@ class SecurityIT extends IntegrationTest {
         @PostMapping("/test/follow")
         long follow(@AuthenticationPrincipal CurrentUser user, @Valid @RequestBody Body body) {
             return user.id();
+        }
+
+        @PostMapping("/test/store")
+        void store() {
         }
 
         @GetMapping("/test/public")
@@ -105,6 +110,17 @@ class SecurityIT extends IntegrationTest {
         jdbcTemplate.update("DELETE FROM user_roles WHERE user_id = ?", customer.id());
 
         expectError(follow(as(customer), "{\"name\": \"a\"}"), 403, "FORBIDDEN");
+    }
+
+    @Test
+    @DisplayName("G-13: satıcı olan müşteri elindeki anahtarla satıcı yetkisi isteyen adrese girer")
+    void newRoleAppliesImmediately() {
+        RestTestClient customer = as(accounts.create("CUSTOMER"));
+        expectError(customer.post().uri("/test/store").exchange(), 403, "FORBIDDEN");
+
+        customer.post().uri("/api/v1/users/me/seller-role").exchange().expectStatus().isOk();
+
+        customer.post().uri("/test/store").exchange().expectStatus().isOk();
     }
 
     @Test

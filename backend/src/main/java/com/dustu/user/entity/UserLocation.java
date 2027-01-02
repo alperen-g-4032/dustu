@@ -16,6 +16,8 @@ import org.locationtech.jts.geom.Point;
 @Table(name = "user_locations")
 public class UserLocation extends UpdatableEntity {
 
+    public static final int MIN_RADIUS_M = 500;
+    public static final int MAX_RADIUS_M = 50_000;
     public static final int DEFAULT_RADIUS_M = 5000;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

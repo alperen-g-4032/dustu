@@ -17,7 +17,9 @@ public enum ErrorCode {
     INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "E-posta ya da şifre hatalı."),
     INVALID_REFRESH_TOKEN(HttpStatus.UNAUTHORIZED, "Oturumun sona erdi, yeniden giriş yapmalısın."),
     ACCOUNT_BLOCKED(HttpStatus.FORBIDDEN, "Hesabın engellendi."),
-    TOO_MANY_ATTEMPTS(HttpStatus.TOO_MANY_REQUESTS, "Çok fazla hatalı deneme yapıldı, daha sonra yeniden dene.");
+    TOO_MANY_ATTEMPTS(HttpStatus.TOO_MANY_REQUESTS, "Çok fazla hatalı deneme yapıldı, daha sonra yeniden dene."),
+    CURRENT_PASSWORD_WRONG(HttpStatus.BAD_REQUEST, "Mevcut şifre hatalı."),
+    ALREADY_SELLER(HttpStatus.CONFLICT, "Zaten satıcı hesabın var.");
 
     private final HttpStatus status;
     private final String detail;

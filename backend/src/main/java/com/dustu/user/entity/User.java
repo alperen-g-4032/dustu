@@ -63,6 +63,10 @@ public class User extends UpdatableEntity {
         return passwordHash;
     }
 
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
     public UserStatus getStatus() {
         return status;
     }
