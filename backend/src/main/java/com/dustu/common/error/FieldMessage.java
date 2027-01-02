@@ -18,7 +18,8 @@ public enum FieldMessage {
     PHONE("Geçerli bir telefon numarası gir."),
     TAX_NUMBER("10 haneli vergi ya da 11 haneli kimlik numarası gir."),
     WORKING_HOURS("Kapanış açılıştan sonra olmalı."),
-    DEFAULT_LOCATION_REQUIRED("Bunun yerine başka bir konumu varsayılan yap.");
+    DEFAULT_LOCATION_REQUIRED("Bunun yerine başka bir konumu varsayılan yap."),
+    CATEGORY_NOT_FOUND("Kategori bulunamadı.");
 
     private final String text;
 

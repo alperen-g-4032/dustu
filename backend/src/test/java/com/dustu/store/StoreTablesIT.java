@@ -2,21 +2,16 @@ package com.dustu.store;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
-import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
-import com.dustu.IntegrationTest;
+import com.dustu.DatabaseTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.postgresql.util.PSQLException;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataAccessException;
-import org.springframework.jdbc.core.JdbcTemplate;
 
-class StoreTablesIT extends IntegrationTest {
+class StoreTablesIT extends DatabaseTest {
 
     private static final String STORE_INSERT = """
             INSERT INTO stores (owner_id, name, phone, address, location, status)
@@ -26,9 +21,6 @@ class StoreTablesIT extends IntegrationTest {
                 (store_id, tax_number, status, rejection_reason, reviewed_by, reviewed_at)
             VALUES (?, ?, ?, ?, ?, ?::timestamptz)""";
     private static final String TIME = "2027-01-01T00:00:00Z";
-
-    @Autowired
-    private JdbcTemplate jdbcTemplate;
 
     private long userId;
     private long storeId;
@@ -99,14 +91,5 @@ class StoreTablesIT extends IntegrationTest {
     void ownerCannotBeDeleted() {
         jdbcTemplate.update("DELETE FROM user_roles WHERE user_id = ?", userId);
         expectRejected("fk_stores_owner_id", "DELETE FROM users WHERE id = ?", userId);
-    }
-
-    private void expectRejected(String constraint, String sql, Object... args) {
-        DataAccessException error =
-                catchThrowableOfType(DataAccessException.class, () -> jdbcTemplate.update(sql, args));
-
-        assertThat(error).as("reddedilmedi").isNotNull();
-        assertThat(((PSQLException) error.getMostSpecificCause()).getServerErrorMessage().getConstraint())
-                .isEqualTo(constraint);
     }
 }

@@ -2,9 +2,8 @@ package com.dustu.user;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
-import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
-import com.dustu.IntegrationTest;
+import com.dustu.DatabaseTest;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -12,17 +11,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.postgresql.util.PSQLException;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataAccessException;
-import org.springframework.jdbc.core.JdbcTemplate;
 
-class UserTablesIT extends IntegrationTest {
+class UserTablesIT extends DatabaseTest {
 
     private static final String POINT = "'SRID=4326;POINT(28.97 41.01)'";
-
-    @Autowired
-    private JdbcTemplate jdbcTemplate;
 
     private String email;
     private long userId;
@@ -140,14 +132,5 @@ class UserTablesIT extends IntegrationTest {
 
     private void insertRadius(int radius) {
         jdbcTemplate.update(RADIUS_INSERT, userId, radius);
-    }
-
-    private void expectRejected(String constraint, String sql, Object... args) {
-        DataAccessException error =
-                catchThrowableOfType(DataAccessException.class, () -> jdbcTemplate.update(sql, args));
-
-        assertThat(error).as("reddedilmedi").isNotNull();
-        assertThat(((PSQLException) error.getMostSpecificCause()).getServerErrorMessage().getConstraint())
-                .isEqualTo(constraint);
     }
 }

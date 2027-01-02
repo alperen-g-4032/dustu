@@ -38,6 +38,7 @@ class SecurityConfig {
                                 "/v3/api-docs.yaml").permitAll()
                         .requestMatchers(POST, API + "/auth/register", API + "/auth/login", API + "/auth/refresh",
                                 API + "/auth/logout").permitAll()
+                        .requestMatchers(GET, API + "/categories").permitAll()
                         .requestMatchers(POST, API + "/seller/stores", API + "/seller/stores/{id}/applications")
                                 .hasAuthority("STORE_CREATE")
                         .requestMatchers(GET, API + "/seller/stores", API + "/seller/stores/{id}")
@@ -51,6 +52,10 @@ class SecurityConfig {
                                 .hasAuthority("STORE_APPLICATION_REVIEW")
                         .requestMatchers(GET, API + "/admin/stores").hasAuthority("STORE_READ_ANY")
                         .requestMatchers(PATCH, API + "/admin/stores/{id}/status").hasAuthority("STORE_STATUS_UPDATE")
+                        .requestMatchers(GET, API + "/admin/categories").hasAuthority("CATEGORY_UPDATE")
+                        .requestMatchers(POST, API + "/admin/categories").hasAuthority("CATEGORY_CREATE")
+                        .requestMatchers(PATCH, API + "/admin/categories/{id}").hasAuthority("CATEGORY_UPDATE")
+                        .requestMatchers(DELETE, API + "/admin/categories/{id}").hasAuthority("CATEGORY_DELETE")
                         .anyRequest().authenticated())
                 .build();
     }

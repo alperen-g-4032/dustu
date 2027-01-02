@@ -23,7 +23,10 @@ public enum ErrorCode {
 
     APPLICATION_ALREADY_PENDING(HttpStatus.CONFLICT, "Bu mağazanın bekleyen bir başvurusu var."),
     APPLICATION_ALREADY_REVIEWED(HttpStatus.CONFLICT, "Bu başvuru zaten sonuçlandırılmış."),
-    INVALID_STORE_STATUS(HttpStatus.CONFLICT, "Mağazanın durumu bu işleme uygun değil.");
+    INVALID_STORE_STATUS(HttpStatus.CONFLICT, "Mağazanın durumu bu işleme uygun değil."),
+    CATEGORY_NAME_EXISTS(HttpStatus.CONFLICT, "Aynı seviyede bu adda bir kategori var."),
+    CATEGORY_DEPTH_EXCEEDED(HttpStatus.CONFLICT, "Kategoriler en fazla iki seviye olabilir."),
+    CATEGORY_IN_USE(HttpStatus.CONFLICT, "Ürünü ya da alt kategorisi olan kategori silinemez.");
 
     private final HttpStatus status;
     private final String detail;
