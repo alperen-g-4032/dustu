@@ -84,6 +84,19 @@ public class CategoryService {
         categories.delete(category);
     }
 
+    /** Üründe seçilebilecek kategori: kendisi ve varsa üst kategorisi açık olmalı. */
+    @Transactional
+    public Category getUsable(long id) {
+        Category category = categories.findByIdForShare(id)
+                .orElseThrow(() -> ApiException.invalid(FieldMessage.CATEGORY_NOT_FOUND.on("categoryId")));
+        boolean usable = category.isActive() && (category.getParentId() == null
+                || categories.findById(category.getParentId()).orElseThrow().isActive());
+        if (!usable) {
+            throw new ApiException(ErrorCode.CATEGORY_INACTIVE);
+        }
+        return category;
+    }
+
     private List<CategoryResponse> tree(Predicate<Category> filter) {
         List<Category> all = categories.findAllByName().stream().filter(filter).toList();
         Map<Long, List<Category>> children = all.stream().filter(category -> category.getParentId() != null)

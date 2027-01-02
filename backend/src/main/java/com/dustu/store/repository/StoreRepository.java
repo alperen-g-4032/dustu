@@ -15,6 +15,8 @@ public interface StoreRepository extends JpaRepository<Store, Long> {
 
     Page<Store> findByOwnerId(long ownerId, Pageable pageable);
 
+    boolean existsByOwnerIdAndStatus(long ownerId, StoreStatus status);
+
     Optional<Store> findByIdAndOwnerId(long id, long ownerId);
 
     /** Satırı işlem bitene kadar kilitler, böylece aynı anda verilen yönetici kararı ezilmez. */

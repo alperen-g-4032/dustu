@@ -45,6 +45,11 @@ class SecurityConfig {
                                 .hasAuthority("STORE_READ_OWN")
                         .requestMatchers(PATCH, API + "/seller/stores/{id}").hasAuthority("STORE_UPDATE")
                         .requestMatchers(DELETE, API + "/seller/stores/{id}").hasAuthority("STORE_DELETE")
+                        .requestMatchers(POST, API + "/seller/products").hasAuthority("PRODUCT_CREATE")
+                        .requestMatchers(GET, API + "/seller/products", API + "/seller/products/{id}")
+                                .hasAuthority("PRODUCT_READ_OWN")
+                        .requestMatchers(PATCH, API + "/seller/products/{id}").hasAuthority("PRODUCT_UPDATE")
+                        .requestMatchers(DELETE, API + "/seller/products/{id}").hasAuthority("PRODUCT_DELETE")
                         .requestMatchers(GET, API + "/admin/store-applications",
                                 API + "/admin/store-applications/{id}").hasAuthority("STORE_APPLICATION_READ")
                         .requestMatchers(POST, API + "/admin/store-applications/{id}/approve",

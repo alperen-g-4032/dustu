@@ -24,6 +24,8 @@ public enum ErrorCode {
     APPLICATION_ALREADY_PENDING(HttpStatus.CONFLICT, "Bu mağazanın bekleyen bir başvurusu var."),
     APPLICATION_ALREADY_REVIEWED(HttpStatus.CONFLICT, "Bu başvuru zaten sonuçlandırılmış."),
     INVALID_STORE_STATUS(HttpStatus.CONFLICT, "Mağazanın durumu bu işleme uygun değil."),
+    NO_APPROVED_STORE(HttpStatus.CONFLICT, "Ürün eklemek için onaylı bir mağazan olmalı."),
+    CATEGORY_INACTIVE(HttpStatus.CONFLICT, "Bu kategori kullanımda değil."),
     CATEGORY_NAME_EXISTS(HttpStatus.CONFLICT, "Aynı seviyede bu adda bir kategori var."),
     CATEGORY_DEPTH_EXCEEDED(HttpStatus.CONFLICT, "Kategoriler en fazla iki seviye olabilir."),
     CATEGORY_IN_USE(HttpStatus.CONFLICT, "Ürünü ya da alt kategorisi olan kategori silinemez.");
