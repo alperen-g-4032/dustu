@@ -19,7 +19,10 @@ public enum ErrorCode {
     ACCOUNT_BLOCKED(HttpStatus.FORBIDDEN, "Hesabın engellendi."),
     TOO_MANY_ATTEMPTS(HttpStatus.TOO_MANY_REQUESTS, "Çok fazla hatalı deneme yapıldı, daha sonra yeniden dene."),
     CURRENT_PASSWORD_WRONG(HttpStatus.BAD_REQUEST, "Mevcut şifre hatalı."),
-    ALREADY_SELLER(HttpStatus.CONFLICT, "Zaten satıcı hesabın var.");
+    ALREADY_SELLER(HttpStatus.CONFLICT, "Zaten satıcı hesabın var."),
+
+    APPLICATION_ALREADY_PENDING(HttpStatus.CONFLICT, "Bu mağazanın bekleyen bir başvurusu var."),
+    INVALID_STORE_STATUS(HttpStatus.CONFLICT, "Mağazanın durumu bu işleme uygun değil.");
 
     private final HttpStatus status;
     private final String detail;

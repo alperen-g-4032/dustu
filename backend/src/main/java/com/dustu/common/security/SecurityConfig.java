@@ -1,6 +1,8 @@
 package com.dustu.common.security;
 
+import static org.springframework.http.HttpMethod.DELETE;
 import static org.springframework.http.HttpMethod.GET;
+import static org.springframework.http.HttpMethod.PATCH;
 import static org.springframework.http.HttpMethod.POST;
 
 import jakarta.servlet.DispatcherType;
@@ -36,6 +38,12 @@ class SecurityConfig {
                                 "/v3/api-docs.yaml").permitAll()
                         .requestMatchers(POST, API + "/auth/register", API + "/auth/login", API + "/auth/refresh",
                                 API + "/auth/logout").permitAll()
+                        .requestMatchers(POST, API + "/seller/stores", API + "/seller/stores/{id}/applications")
+                                .hasAuthority("STORE_CREATE")
+                        .requestMatchers(GET, API + "/seller/stores", API + "/seller/stores/{id}")
+                                .hasAuthority("STORE_READ_OWN")
+                        .requestMatchers(PATCH, API + "/seller/stores/{id}").hasAuthority("STORE_UPDATE")
+                        .requestMatchers(DELETE, API + "/seller/stores/{id}").hasAuthority("STORE_DELETE")
                         .anyRequest().authenticated())
                 .build();
     }
