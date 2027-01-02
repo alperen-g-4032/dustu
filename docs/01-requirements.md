@@ -2,7 +2,7 @@
 
 Bu doküman uygulamanın ne yapacağını, kimlerin kullanacağını ve hangi kurallara uyacağını anlatır. Tablolar, modül dokümanları, prompt'lar, kod ve testler buna dayanır.
 
-Özelliklerin kodu `G`, kuralların kodu `K` ile başlar. Prompt'larda ve testlerde bu kodlar kullanılır. Böylece bir kodun hangi gereksinimden geldiği izlenebilir.
+Özelliklerin kodu `G`, kuralların kodu `K` ile başlar. Prompt'larda ve testlerde bu kodlar kullanılır. Böylece bir kodun hangi gereksinimden geldiği izlenebilir. Kodlar sabittir, bu yüzden numaralar arasında boşluk olabilir.
 
 ## 1. Amaç, kullanıcılar ve kapsam
 
@@ -69,7 +69,6 @@ Müşteri, satıcı ve yönetici birer roldür. Ziyaretçi rol değildir, giriş
 
 | Kod | Özellik |
 |---|---|
-| G-14 | Telefonunu SMS ile gelen kodla doğrular. |
 | G-15 | Bir ya da daha fazla mağaza için başvuru yapar. Reddedilirse düzeltip yeniden başvurur. |
 | G-16 | Mağazalarını yönetir. |
 | G-17 | Ürünlerini yönetir, ürüne fotoğraf ekler. |
@@ -81,11 +80,11 @@ Müşteri, satıcı ve yönetici birer roldür. Ziyaretçi rol değildir, giriş
 | Kod | Özellik |
 |---|---|
 | G-20 | Mağaza başvurusunu onaylar ya da reddeder. |
-| G-21 | Mağazayı askıya alır. |
+| G-21 | Mağazayı askıya alır, askıdan çıkarır. |
 | G-22 | Şikayetleri sonuçlandırır, gerekirse ilanı kaldırır. |
 | G-23 | Uygunsuz yorumu kaldırır. |
 | G-24 | Kategorileri yönetir. |
-| G-25 | Kullanıcıları, rolleri ve yetkileri yönetir, kullanıcı engeller. |
+| G-25 | Kullanıcıları, rolleri ve yetkileri yönetir, kullanıcı engeller, engeli kaldırır. |
 | G-26 | Genel sayıları görür. |
 
 ### Sistem (kendiliğinden)
@@ -103,17 +102,15 @@ Müşteri, satıcı ve yönetici birer roldür. Ziyaretçi rol değildir, giriş
 | Kod | Kural |
 |---|---|
 | K-01 | Kullanıcı silmeyi şifresini yazarak onaylar. Silinen hesap geri gelmez. |
-| K-02 | Adı, e-postası, telefonu, konumları, takipleri ve bildirimleri silinir. Aynı e-posta ve telefonla yeniden kayıt olunabilir. |
+| K-02 | Adı, e-postası, mağazasının telefonu, konumları, takipleri ve bildirimleri silinir. Aynı e-postayla yeniden kayıt olunabilir. |
 | K-03 | Yorumları ve puanları "Silinmiş kullanıcı" adıyla kalır, mağazaların puanı değişmez. |
 | K-04 | Satıcının ilanları biter, mağazaları ve ürünleri kapanır. Uygulama bunu silmeden önce söyler. |
-| K-05 | Sistemdeki son yönetici hesabını silemez. |
+| K-05 | Sistemde en az bir yönetici kalır. Son yönetici hesabını silemez, yönetici rolü de alınamaz. |
 
 ### Mağaza
 
 | Kod | Kural |
 |---|---|
-| K-06 | Telefonunu doğrulamayan satıcı mağaza açamaz. |
-| K-07 | Bir telefon numarası tek hesapta doğrulanabilir. Yalnızca Türkiye cep numaraları geçerlidir. |
 | K-08 | Her mağaza ayrı onaydan geçer. Reddeden yönetici nedenini yazar. |
 | K-09 | Askıya alınan mağazanın sayfası ve ilanları görünmez. |
 
@@ -158,3 +155,41 @@ Müşteri, satıcı ve yönetici birer roldür. Ziyaretçi rol değildir, giriş
 |---|---|
 | K-25 | Yetkiler yalnızca ekranda değil, backend'de de denetlenir. |
 | K-26 | Şifreler açık halde saklanmaz. |
+| K-27 | Engellenen kullanıcı giriş yapamaz. Satıcıysa mağazaları, ürünleri ve ilanları görünmez. |
+
+## 4. Mobil ekranlar
+
+Ders en az 15 farklı ekran istiyor, burada 28 ekran var. Kullanıcı yalnızca rolüne uygun ekranları ve menüleri görür. Satıcı, müşterinin ekranlarını da kullanır.
+
+| Kim | Ekran | Özellikler |
+|---|---|---|
+| Herkes | Giriş | G-05 |
+| | Kayıt | G-04 |
+| | Ana sayfa: yakındaki indirimler | G-01 |
+| | Harita | G-01 |
+| | Arama ve filtre | G-02 |
+| | İlan sayfası | G-03 |
+| | Ürün sayfası | G-03, G-10 |
+| | Mağaza sayfası ve yorumlar | G-03, G-10, G-11, G-23 |
+| Giriş yapan | Bildirimler | G-08 |
+| | Profil | G-06, G-13 |
+| | Konumlarım | G-07 |
+| | Ayarlar: şifre, çıkış, hesap silme | G-05, G-06, G-09 |
+| Müşteri | Takiplerim | G-10 |
+| | Şikayet formu | G-12 |
+| Satıcı | Satıcı özeti ve sayılar | G-19 |
+| | Mağazalarım | G-15, G-16 |
+| | Mağaza ve başvuru formu | G-15, G-16 |
+| | Ürünlerim | G-17 |
+| | Ürün formu | G-17 |
+| | İlanlarım | G-18 |
+| | İlan formu | G-18, G-27 |
+| Yönetici | Yönetici özeti ve sayılar | G-26 |
+| | Mağaza başvuruları | G-20 |
+| | Mağazalar | G-21 |
+| | Şikayetler | G-22 |
+| | Kategoriler | G-24 |
+| | Kullanıcılar | G-25 |
+| | Roller ve yetkiler | G-25 |
+
+Veri gösteren her ekranda yükleniyor, hata ve boş liste durumları bulunur. Ekranlar küçük telefonda da büyük telefonda da düzgün görünür.

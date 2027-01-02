@@ -13,7 +13,6 @@ Veritabanı PostgreSQL'dir. Yakındaki mağazaları bulmak için PostGIS, çakı
 | Grup | Tablo | Ne saklar | Özellikler |
 |---|---|---|---|
 | Kullanıcı ve yetki | `users` | Hesaplar | G-04, G-05, G-06, G-09, G-25 |
-| | `phone_verifications` | SMS ile gönderilen doğrulama kodları | G-14 |
 | | `refresh_tokens` | Açık oturumlar | G-05 |
 | | `user_locations` | Ev, iş gibi kayıtlı konumlar ve arama mesafesi | G-07 |
 | | `roles` | Müşteri, satıcı ve yönetici rolleri | G-25 |
@@ -35,7 +34,7 @@ Veritabanı PostgreSQL'dir. Yakındaki mağazaları bulmak için PostGIS, çakı
 | Geri bildirim | `reviews` | Mağazaya verilen puan ve yorumlar | G-03, G-11, G-23 |
 | | `reports` | İlan şikayetleri ve sonuçları | G-12, G-22 |
 
-Toplam 22 tablo vardır. Genel sayılar (G-26) için ayrı tablo yoktur, bu tablolardan hesaplanır.
+Toplam 21 tablo vardır. Genel sayılar (G-26) için ayrı tablo yoktur, bu tablolardan hesaplanır.
 
 ### İlişkiler
 
@@ -47,7 +46,6 @@ erDiagram
   roles ||--o{ user_roles : ""
   roles ||--o{ role_permissions : ""
   permissions ||--o{ role_permissions : ""
-  users ||--o{ phone_verifications : ""
   users ||--o{ refresh_tokens : ""
   users ||--o{ user_locations : ""
   users ||--o{ stores : "sahibi"
@@ -86,6 +84,7 @@ erDiagram
 - `→ users` gibi bir tür, o tablonun `id` alanına bağlanan `bigint` yabancı anahtardır.
 - Konum `geography(Point, 4326)`, para `numeric(12,2)` türündedir. Para birimi Türk lirasıdır.
 - Durum ve tür alanları metindir. Alabilecekleri değerler `CHECK` ile sınırlanır.
+- PostgreSQL, sonucu boş (`NULL`) çıkan `CHECK` kuralını geçerli sayar. Bu yüzden "zorunludur" ya da "doludur" yazan kontrollerde `IS NOT NULL` ayrıca yazılır, örneğin `min_quantity IS NOT NULL AND min_quantity >= 2`.
 - Yabancı anahtarın adı `fk_<tablo>_<alan>` biçimindedir, örneğin `fk_listings_store_id`. Diğer adlarda `ck_` kontrol, `ux_` benzersizlik, `ex_` çakışma kısıtı, `ix_` arama indeksidir.
 
 ## 3. Kullanıcı ve yetki
@@ -97,35 +96,13 @@ erDiagram
 | `full_name` | varchar(100) | | Yalnızca silinmiş hesapta boş |
 | `email` | varchar(254) | | Küçük harfle saklanır. Yalnızca silinmiş hesapta boş |
 | `password_hash` | varchar(100) | | BCrypt özeti (K-26). Yalnızca silinmiş hesapta boş |
-| `phone` | varchar(20) | | Yalnızca doğrulanmış numara yazılır, `+905xxxxxxxxx` biçiminde. Boşsa telefon doğrulanmamıştır |
 | `status` | varchar(20) | ✓ | `ACTIVE`, `BLOCKED` (engelli), `DELETED` (silinmiş) |
 | `deleted_at` | timestamptz | | Hesabın silindiği zaman |
 
 - `ux_user_email`: `email` benzersizdir.
-- `ux_user_phone`: `phone` benzersizdir (K-07).
 - `ck_user_status`: `status` yukarıdaki üç değerden biridir.
 - `ck_user_email_lower`: `email` küçük harflidir.
-- `ck_user_phone`: `phone` Türkiye cep numarasıdır (K-07).
-- `ck_user_deleted`: hesap `DELETED` ise ad, e-posta, şifre ve telefon boş, `deleted_at` doludur. Değilse ad, e-posta ve şifre dolu, `deleted_at` boştur (K-02).
-
-### `phone_verifications` (güncellenir)
-
-| Alan | Tür | Zorunlu | Açıklama |
-|---|---|---|---|
-| `user_id` | → users | ✓ | |
-| `phone` | varchar(20) | ✓ | Kodun gönderildiği numara |
-| `code_hash` | varchar(64) | ✓ | Kodun özeti; kodun kendisi saklanmaz |
-| `expires_at` | timestamptz | ✓ | Kodun son geçerlilik zamanı |
-| `attempt_count` | smallint | ✓ | Hatalı deneme sayısı, varsayılan 0 |
-| `status` | varchar(20) | ✓ | `PENDING`, `VERIFIED`, `CANCELLED` |
-
-- `ux_phone_verification_pending`: kullanıcının en fazla bir `PENDING` kaydı olur.
-- `ck_phone_verification_status`: `status` yukarıdaki üç değerden biridir.
-- `ck_phone_verification_phone`: `phone` Türkiye cep numarasıdır (K-07).
-- `ck_phone_verification_attempts`: `attempt_count` 0 ya da daha büyüktür.
-- `ix_phone_verification_user` (`user_id, created_at`) ve `ix_phone_verification_phone` (`phone, created_at`): çok sık kod istenmesini engellemek için.
-
-Doğru kod girilince numara `users.phone` alanına yazılır. Numara değiştirilirken yenisi doğrulanana kadar eskisi geçerlidir.
+- `ck_user_deleted`: hesap `DELETED` ise ad, e-posta ve şifre boş, `deleted_at` doludur. Değilse ad, e-posta ve şifre dolu, `deleted_at` boştur (K-02).
 
 ### `refresh_tokens`
 
@@ -466,17 +443,17 @@ Birlikte silinen kayıtlar için şu yabancı anahtarlar `ON DELETE CASCADE` olu
 `users` satırı silinmez, içindeki kişisel bilgiler boşaltılır. Böylece yorumlar ve puanlar yerinde kalır. Aşağıdakilerin hepsi tek işlemde (transaction) yapılır, biri başarısız olursa hiçbiri uygulanmaz.
 
 1. Şifre doğrulanır (K-01). Kullanıcı son yöneticiyse işlem reddedilir (K-05).
-2. `user_locations`, `phone_verifications`, `refresh_tokens`, `device_tokens`, `notifications`, `product_follows`, `store_follows`, `category_follows` ve `user_roles` tablolarındaki kayıtları silinir (K-02).
+2. `user_locations`, `refresh_tokens`, `device_tokens`, `notifications`, `product_follows`, `store_follows`, `category_follows` ve `user_roles` tablolarındaki kayıtları silinir (K-02).
 3. `listing_views` kayıtlarında `user_id` boşaltılır, görüntülenme sayısı değişmez.
-4. Kullanıcı satıcıysa (K-04):
+4. Kullanıcının mağazası ya da ürünü varsa (K-04). Satıcı rolü daha önce alınmış olabilir, bu yüzden role bakılmaz:
    - `SCHEDULED` ve `ACTIVE` ilanları `ENDED` olur.
    - Ürünlerinde `is_active` alanı `false` olur.
    - Mağazaları `CLOSED` olur, `stores.phone` boşaltılır.
    - Vergi ya da kimlik numarası kalmasın diye mağazalarının `store_applications` kayıtları silinir.
    - Mağazalarını ve ürünlerini başkalarının takip kayıtları silinir.
-5. `users` satırında `full_name`, `email`, `password_hash` ve `phone` boşaltılır, `status` değeri `DELETED`, `deleted_at` şu an olur.
+5. `users` satırında `full_name`, `email` ve `password_hash` boşaltılır, `status` değeri `DELETED`, `deleted_at` şu an olur.
 
-`reviews` ve `reports` kayıtları kalır. E-posta ve telefon boşaldığı için aynı bilgilerle yeniden kayıt olunabilir, yeni hesap eskisine bağlanmaz.
+`reviews` ve `reports` kayıtları kalır. E-posta boşaldığı için aynı adresle yeniden kayıt olunabilir, yeni hesap eskisine bağlanmaz.
 
 ## 11. Kuralların denetlendiği yer
 
@@ -488,8 +465,6 @@ Veritabanı kısıtı, kodda hata olsa bile yanlış kaydı engeller. Birden faz
 | K-02 | İkisi | Hesap silme adımları, `ck_user_deleted`, `ck_store_phone` |
 | K-03 | Backend | Yorum satırına dokunulmaz, ad yerine "Silinmiş kullanıcı" döner |
 | K-05 | Backend | `ADMIN` rolündeki `ACTIVE` kullanıcılar kilitlenip sayılır |
-| K-06 | Backend | `users.phone` boşsa mağaza açılmaz |
-| K-07 | Veritabanı | `ux_user_phone`, `ck_user_phone`, `ck_phone_verification_phone` |
 | K-08 | İkisi | `ck_store_application_rejection`; mağazayı yalnızca onay `APPROVED` yapar |
 | K-09 | Backend | Görünür ilan koşulu |
 | K-10 | Backend | Satıcının `APPROVED` mağazası aranır |
@@ -509,11 +484,12 @@ Veritabanı kısıtı, kodda hata olsa bile yanlış kaydı engeller. Birden faz
 | K-24 | Backend | Satıcıya dönen yanıtta şikayet eden bulunmaz |
 | K-25 | Backend | `permissions` ve `role_permissions` tablolarından okunur |
 | K-26 | Backend | Yalnızca BCrypt özeti yazılır |
+| K-27 | Backend | Her istekte `users.status` okunur; görünür ilan koşulu satıcının durumuna da bakar |
 
 İlanın ürünü ve mağazasının aynı satıcıya ait olduğunu da backend denetler.
 
 ## 12. Başlangıç verisi
 
 - **Roller:** `CUSTOMER`, `SELLER`, `ADMIN`
-- **Yetkiler:** kodlar ve hangi role verildikleri, giriş ve yetki dokümanında belirlenecek.
+- **Yetkiler:** kodlar ve hangi role verildikleri, [giriş ve yetki dokümanındaki](04-auth.md#6-yetki-tablosu) tablodadır.
 - **Üst kategoriler:** Gıda ve Market, Giyim, Elektronik, Ev ve Yaşam, Kozmetik ve Kişisel Bakım, Kırtasiye ve Oyuncak, Yapı ve Hırdavat, Spor ve Outdoor
