@@ -1,0 +1,26 @@
+package com.dustu.common.error;
+
+/**
+ * Alan hatası metinleri, docs/05-api.md dosyasındaki tablonun sırasıyla. Bir alan birkaç kurala
+ * uymuyorsa burada önce yazan döner, bu yüzden yeni metin tablodaki yerine eklenir.
+ *
+ * <p>Kendi metni olan bir kuralda {@code message} olarak buradaki ad yazılır:
+ * {@code @Pattern(regexp = "...", message = "INVALID_VALUE")}.
+ */
+public enum FieldMessage {
+
+    REQUIRED("Bu alan zorunlu."),
+    TOO_LONG("En fazla %s karakter olabilir."),
+    OUT_OF_RANGE("%s ile %s arasında olmalı."),
+    INVALID_VALUE("Geçersiz değer.");
+
+    private final String text;
+
+    FieldMessage(String text) {
+        this.text = text;
+    }
+
+    public FieldError on(String field, Object... args) {
+        return new FieldError(field, this, text.formatted(args));
+    }
+}
