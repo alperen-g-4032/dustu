@@ -22,6 +22,7 @@ public enum ErrorCode {
     ALREADY_SELLER(HttpStatus.CONFLICT, "Zaten satıcı hesabın var."),
 
     APPLICATION_ALREADY_PENDING(HttpStatus.CONFLICT, "Bu mağazanın bekleyen bir başvurusu var."),
+    APPLICATION_ALREADY_REVIEWED(HttpStatus.CONFLICT, "Bu başvuru zaten sonuçlandırılmış."),
     INVALID_STORE_STATUS(HttpStatus.CONFLICT, "Mağazanın durumu bu işleme uygun değil.");
 
     private final HttpStatus status;

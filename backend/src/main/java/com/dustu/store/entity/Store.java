@@ -111,4 +111,8 @@ public class Store extends UpdatableEntity {
     public StoreStatus getStatus() {
         return status;
     }
+
+    public void setStatus(StoreStatus status) {
+        this.status = status;
+    }
 }

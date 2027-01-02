@@ -44,6 +44,13 @@ class SecurityConfig {
                                 .hasAuthority("STORE_READ_OWN")
                         .requestMatchers(PATCH, API + "/seller/stores/{id}").hasAuthority("STORE_UPDATE")
                         .requestMatchers(DELETE, API + "/seller/stores/{id}").hasAuthority("STORE_DELETE")
+                        .requestMatchers(GET, API + "/admin/store-applications",
+                                API + "/admin/store-applications/{id}").hasAuthority("STORE_APPLICATION_READ")
+                        .requestMatchers(POST, API + "/admin/store-applications/{id}/approve",
+                                API + "/admin/store-applications/{id}/reject")
+                                .hasAuthority("STORE_APPLICATION_REVIEW")
+                        .requestMatchers(GET, API + "/admin/stores").hasAuthority("STORE_READ_ANY")
+                        .requestMatchers(PATCH, API + "/admin/stores/{id}/status").hasAuthority("STORE_STATUS_UPDATE")
                         .anyRequest().authenticated())
                 .build();
     }

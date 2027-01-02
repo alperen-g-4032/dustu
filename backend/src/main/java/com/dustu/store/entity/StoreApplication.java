@@ -41,6 +41,21 @@ public class StoreApplication extends UpdatableEntity {
         this.taxNumber = taxNumber;
     }
 
+    public void approve(long adminId, Instant at) {
+        review(ApplicationStatus.APPROVED, adminId, at);
+    }
+
+    public void reject(long adminId, Instant at, String reason) {
+        review(ApplicationStatus.REJECTED, adminId, at);
+        this.rejectionReason = reason;
+    }
+
+    private void review(ApplicationStatus decision, long adminId, Instant at) {
+        this.status = decision;
+        this.reviewedBy = adminId;
+        this.reviewedAt = at;
+    }
+
     public Store getStore() {
         return store;
     }
